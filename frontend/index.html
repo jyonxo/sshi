@@ -7,9 +7,9 @@
 <body>
 <div id="login">
   <form id="loginForm">
-    <h1>UGREEN NAS Console</h1>
-    <label>Host <input name="host" value="192.168.1.2" required></label>
-    <label>Port <input name="port" type="number" value="22" required></label>
+    <h1>NAS SSH Console</h1>
+    <p class="hint">Sign in with your NAS account (SSH must be enabled in Control Panel → Terminal). Connects to this NAS only.</p>
+    <label>SSH port <input name="port" type="number" value="22" required></label>
     <label>Username <input name="username" required autocomplete="username"></label>
     <label>Password <input name="password" type="password" autocomplete="current-password"></label>
     <label>…or private key (PEM) <textarea name="privateKey" rows="3" placeholder="-----BEGIN OPENSSH PRIVATE KEY-----"></textarea></label>
@@ -34,6 +34,6 @@
     <div id="status"></div>
   </section>
 </div>
-<script type="module" src="./main.js"></script>
+<script type="module" src="/src/main.js"></script>
 </body>
 </html>

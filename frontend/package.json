@@ -1,0 +1,19 @@
+{
+  "name": "nas-ssh-console-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@ugreen-nas/core": "^1.7.42",
+    "@xterm/addon-fit": "^0.10.0",
+    "@xterm/xterm": "^5.5.0"
+  },
+  "devDependencies": {
+    "@ugreen-nas/builder-open": "^0.0.17",
+    "vite": "^6.0.0"
+  }
+}

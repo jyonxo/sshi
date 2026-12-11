@@ -1,3 +1,7 @@
 node_modules
-dist
-.nas-ssh-hosts.json
+frontend/dist
+frontend/public/version.json
+rootfs_*/bin/nas_ssh_console
+rootfs_common/www
+build_dir
+frontend/builder

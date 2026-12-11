@@ -1,0 +1,34 @@
+spec_version: "2.1"
+app_id: com.personal.jyonxo.sshconsole
+version: 0.1.0
+support_arch:
+  - amd64
+  - arm64
+product_series:
+  - nasync
+tag_types:
+  - utility
+  - devtool
+# Backend: loopback-only HTTP port injected by UGOS (needs firmware >= 1.18).
+start_cmd: bin/nas_ssh_console
+dynamic_port:
+  - key: http
+    protocol: tcp
+    scope: loopback
+    inject:
+      - type: env
+        name: APP_HTTP_PORT
+proxy_path: api
+open_type: inner
+only_admin: true
+# The backend opens SSH/SFTP connections to the NAS's own sshd on 127.0.0.1.
+permissions:
+  - NETWORK.ACCESS_INTERNET
+depend_fw_version: "1.18.0.0000"
+install_risk:
+  en-US: This app opens SSH sessions to this NAS using the account you sign in with, giving administrators a terminal and file access.
+i18n:
+  en-US:
+    name: SSH Console
+    description: Web terminal and file manager for this NAS. Runs commands over SSH to localhost and uploads, downloads and manages files over SFTP.
+    author: jyonxo
