@@ -227,3 +227,26 @@ func TestEndToEnd(t *testing.T) {
 		t.Fatalf("host key change => %d", code)
 	}
 }
+
+func TestStandalone(t *testing.T) {
+	port := fakeSSHD(t)
+	www := t.TempDir()
+	os.WriteFile(filepath.Join(www, "index.html"), []byte("<h1>ui</h1>"), 0o644)
+	s := NewServer(Config{HostKeyFile: filepath.Join(t.TempDir(), "hk.json"), Standalone: true, WWW: www, TargetHost: "127.0.0.1"})
+	ts := httptest.NewServer(s.Handler())
+	defer ts.Close()
+	a := &api{t: t, base: ts.URL}
+	if _, b := a.do("GET", "/", nil, nil); !strings.Contains(string(b), "<h1>ui</h1>") {
+		t.Fatalf("static: %s", b)
+	}
+	// no gateway headers needed in standalone mode
+	code, m := (&api{t: t, base: ts.URL + "/api"}).json("POST", "/connect", map[string]any{"port": port, "username": "admin", "password": "secret"})
+	if code != 200 {
+		t.Fatalf("connect %d %v", code, m)
+	}
+	// cross-site requests are refused
+	resp, _ := a.do("POST", "/api/connect", strings.NewReader("{}"), http.Header{"Origin": {"http://evil.example"}})
+	if resp.StatusCode != 403 {
+		t.Fatalf("cross-origin => %d", resp.StatusCode)
+	}
+}

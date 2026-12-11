@@ -40,14 +40,22 @@ func main() {
 	if dataDir == "" {
 		dataDir = "."
 	}
+	standalone := os.Getenv("NASSSH_STANDALONE") == "1"
 	srv := NewServer(Config{
 		HostKeyFile: dataDir + "/known_hosts.json",
+		Standalone:  standalone,
+		WWW:         os.Getenv("NASSSH_WWW"),
+		TargetHost:  os.Getenv("NASSSH_TARGET"),
 		// Developer escape hatch for running outside UGOS (no gateway). Never set in the package.
 		DevNoAuth: os.Getenv("NASSSH_DEV_NOAUTH") == "1",
 	})
 
+	listenHost := "127.0.0.1"
+	if v := os.Getenv("NASSSH_LISTEN_HOST"); v != "" && standalone {
+		listenHost = v // e.g. 0.0.0.0 inside a container
+	}
 	httpSrv := &http.Server{
-		Addr:              net.JoinHostPort("127.0.0.1", listenPort(*port)),
+		Addr:              net.JoinHostPort(listenHost, listenPort(*port)),
 		Handler:           srv.Handler(),
 		ReadHeaderTimeout: 15 * time.Second,
 	}

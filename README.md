@@ -13,6 +13,30 @@ Built per the [UGREEN developer docs](https://developer.ugnas.com/sg/doc/backend
 Go backend + Vite frontend (using UGREEN's `@ugreen-nas/builder-open` plugin and `@ugreen-nas/core`),
 packaged with `ugcli`.
 
+## Option A (no UGREEN authorization needed): run it as a container or binary on a PC
+
+The same code also runs **standalone**, outside UGOS. It then serves the UI itself and connects over SSH to
+the NAS you name. This avoids the developer-authorization requirement entirely.
+
+```bash
+# set NASSSH_TARGET in docker-compose.yml to your NAS (default 192.168.1.2), then:
+docker compose up -d --build        # open http://localhost:8022
+```
+
+Sign in with your NAS username/password; SSH must be enabled on the NAS (Control Panel -> Terminal).
+
+- **The DH2300 cannot run this container itself**: UGREEN states it has no Docker support. Run it on a PC,
+  server or other Docker host on your LAN. (On a NAS model that does support Docker, use
+  `network_mode: host` and leave `NASSSH_TARGET` unset to reach the NAS's own sshd on 127.0.0.1.)
+- The login page is protected only by your NAS's SSH login. The compose file publishes the port on
+  `127.0.0.1` only; if you expose it to your LAN, put it behind a VPN or reverse proxy with auth.
+- Without Docker: `cd frontend && npm run build`, build `backend/`, then run with
+  `NASSSH_STANDALONE=1 NASSSH_WWW=../frontend/dist NASSSH_TARGET=192.168.1.2 APP_HTTP_PORT=8022 ./nas_ssh_console`.
+- Status: the Go tests cover standalone mode and I smoke-tested the binary with these env vars, but the
+  **Docker image itself has not been built** (no Docker daemon in my environment).
+
+## Option B: native UGOS app (needs developer authorization)
+
 ## Layout
 
 | Path | What |

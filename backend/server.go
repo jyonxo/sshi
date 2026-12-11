@@ -10,6 +10,7 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"net/url"
 	"os"
 	"strings"
 	"sync"
@@ -21,7 +22,17 @@ import (
 
 type Config struct {
 	HostKeyFile string
-	DevNoAuth   bool
+	DevNoAuth   bool   // skip the UGOS-gateway admin check (dev/tests)
+	Standalone  bool   // run outside UGOS: serve the UI ourselves, no gateway headers
+	WWW         string // static UI directory (standalone mode)
+	TargetHost  string // the one SSH host this instance may connect to (default 127.0.0.1)
+}
+
+func (c Config) target() string {
+	if c.TargetHost == "" {
+		return "127.0.0.1"
+	}
+	return c.TargetHost
 }
 
 type session struct {
@@ -94,10 +105,25 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("/fs/rename", s.withSession(s.handleRename))
 	mux.HandleFunc("/fs/delete", s.withSession(s.handleDelete))
 
+	var static http.Handler
+	if s.cfg.Standalone && s.cfg.WWW != "" {
+		static = http.FileServer(http.Dir(s.cfg.WWW))
+	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if static != nil && !strings.HasPrefix(r.URL.Path, "/api/") {
+			static.ServeHTTP(w, r)
+			return
+		}
+		// CSRF / cross-site protection: browsers send Origin on cross-origin requests.
+		if o := r.Header.Get("Origin"); o != "" {
+			if u, err := url.Parse(o); err != nil || u.Host != r.Host {
+				fail(w, http.StatusForbidden, "cross-origin request refused")
+				return
+			}
+		}
 		// The gateway forwards /api/...; accept it with or without the prefix.
 		r.URL.Path = "/" + strings.TrimPrefix(strings.TrimPrefix(r.URL.Path, "/api"), "/")
-		if !s.cfg.DevNoAuth && r.Header.Get("Ugreen-User-Type") != "admin" {
+		if !s.cfg.DevNoAuth && !s.cfg.Standalone && r.Header.Get("Ugreen-User-Type") != "admin" {
 			fail(w, http.StatusForbidden, "administrator access required")
 			return
 		}
@@ -185,8 +211,9 @@ func (s *Server) handleConnect(w http.ResponseWriter, r *http.Request) {
 		fail(w, 400, "password or private key required")
 		return
 	}
-	// The target is fixed to the NAS itself: this app is not a general SSH proxy.
-	addr := net.JoinHostPort("127.0.0.1", fmt.Sprint(req.Port))
+	// The target is fixed by the operator (default: the NAS itself); users cannot choose it, so this
+	// is not a general SSH proxy.
+	addr := net.JoinHostPort(s.cfg.target(), fmt.Sprint(req.Port))
 	client, err := ssh.Dial("tcp", addr, &ssh.ClientConfig{
 		User: req.Username, Auth: auth,
 		HostKeyCallback: s.hostKeyCallback(addr),
@@ -209,7 +236,7 @@ func (s *Server) handleConnect(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	id := randID()
-	ss := &session{owner: r.Header.Get("Ugreen-User-ID"), label: req.Username + "@nas", client: client, sftp: sc, terms: map[string]*term{}}
+	ss := &session{owner: r.Header.Get("Ugreen-User-ID"), label: req.Username + "@" + s.cfg.target(), client: client, sftp: sc, terms: map[string]*term{}}
 	s.mu.Lock()
 	s.sessions[id] = ss
 	s.mu.Unlock()

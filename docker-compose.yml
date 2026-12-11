@@ -1,0 +1,12 @@
+services:
+  nas-ssh-console:
+    build: .
+    environment:
+      NASSSH_TARGET: 192.168.1.2     # your NAS (the SSH host this container may connect to)
+    ports:
+      - "127.0.0.1:8022:8022"        # only this machine; drop "127.0.0.1:" to expose on your LAN
+    volumes:
+      - nas-ssh-data:/data           # remembers the NAS's pinned SSH host key
+    restart: unless-stopped
+volumes:
+  nas-ssh-data:
