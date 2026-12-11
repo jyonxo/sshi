@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NAS SSH Console</title>
+</head>
+<body>
+<div id="login">
+  <form id="loginForm">
+    <h1>UGREEN NAS Console</h1>
+    <label>Host <input name="host" value="192.168.1.2" required></label>
+    <label>Port <input name="port" type="number" value="22" required></label>
+    <label>Username <input name="username" required autocomplete="username"></label>
+    <label>Password <input name="password" type="password" autocomplete="current-password"></label>
+    <label>…or private key (PEM) <textarea name="privateKey" rows="3" placeholder="-----BEGIN OPENSSH PRIVATE KEY-----"></textarea></label>
+    <button>Connect</button>
+    <p id="loginMsg"></p>
+  </form>
+</div>
+<div id="app" hidden>
+  <header>
+    <b id="label"></b>
+    <nav><button data-tab="term" class="on">Terminal</button><button data-tab="files">Files</button></nav>
+    <button id="logout">Disconnect</button>
+  </header>
+  <section id="term"></section>
+  <section id="files" hidden>
+    <div class="bar">
+      <button id="up">↑ Up</button><input id="path"><button id="refresh">⟳</button>
+      <button id="mkdir">New folder</button>
+      <button id="uploadBtn">Upload</button><input id="uploadInput" type="file" multiple hidden>
+    </div>
+    <div id="drop"><table><tbody id="rows"></tbody></table></div>
+    <div id="status"></div>
+  </section>
+</div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
