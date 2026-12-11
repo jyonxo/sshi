@@ -25,9 +25,9 @@ docker compose up -d --build        # open http://localhost:8022
 
 Sign in with your NAS username/password; SSH must be enabled on the NAS (Control Panel -> Terminal).
 
-- **The DH2300 cannot run this container itself**: UGREEN states it has no Docker support. Run it on a PC,
-  server or other Docker host on your LAN. (On a NAS model that does support Docker, use
-  `network_mode: host` and leave `NASSSH_TARGET` unset to reach the NAS's own sshd on 127.0.0.1.)
+- **On the NAS itself:** UGREEN doesn't officially support Docker on the DH2300, but if you have installed it
+  yourself, use `docker-compose.nas.yml` (host networking, reaches the NAS's own sshd on 127.0.0.1) and see
+  the Tailscale notes in that file. Otherwise run it on a PC or other Docker host with `docker-compose.yml`.
 - The login page is protected only by your NAS's SSH login. The compose file publishes the port on
   `127.0.0.1` only; if you expose it to your LAN, put it behind a VPN or reverse proxy with auth.
 - Without Docker: `cd frontend && npm run build`, build `backend/`, then run with

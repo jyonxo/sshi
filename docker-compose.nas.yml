@@ -1,0 +1,19 @@
+# Run ON the NAS (arm64). Host networking lets the container reach the NAS's own sshd at 127.0.0.1:22.
+#   docker compose -f docker-compose.nas.yml up -d --build
+services:
+  nas-ssh-console:
+    build: .
+    network_mode: host
+    environment:
+      # Which address to listen on. With host networking this is a real NAS interface:
+      #   127.0.0.1      -> only reachable via `tailscale serve` / local forwarding (safest)
+      #   100.x.y.z      -> your NAS's Tailscale IP (`tailscale ip -4`): reachable only over your tailnet
+      #   0.0.0.0        -> every interface, including your LAN (avoid)
+      NASSSH_LISTEN_HOST: 127.0.0.1
+      APP_HTTP_PORT: "8022"
+      # NASSSH_TARGET is left unset: it defaults to 127.0.0.1, the NAS's own sshd.
+    volumes:
+      - nas-ssh-data:/data
+    restart: unless-stopped
+volumes:
+  nas-ssh-data:
